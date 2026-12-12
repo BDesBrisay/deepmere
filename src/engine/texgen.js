@@ -188,9 +188,9 @@ export const RECIPES = {
         const p = Math.floor(fx);
         const e = Math.min(fx % 1, 1 - (fx % 1));
         const i = y * s + x;
-        const grain = Math.sin((y / s) * 80 + n[i] * 12 + pt[p] * 20) * 0.5 + 0.5;
+        const grain = Math.sin((x / s) * planks * 26 + n[i] * 5 + Math.sin((y / s) * 6.283 * 2 + pt[p] * 9) * 1.5 + pt[p] * 20) * 0.5 + 0.5;
         h[i] = Math.min(1, e / 0.04) * (0.6 + grain * 0.15);
-        col[i] = grain * 0.35 + n[i] * 0.4 + pt[p] * 0.25;
+        col[i] = grain * 0.45 + n[i] * 0.2 + pt[p] * 0.35;
       }
     }
     return {

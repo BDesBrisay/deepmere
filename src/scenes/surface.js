@@ -213,26 +213,48 @@ export function shore(k, s) {
   const cairn = new THREE.Group();
   cairn.position.copy(cairnPos);
   k.add(cairn);
+  // Dry-stone drum: three courses of rough blocks, then a capstone ring.
   const rr = seeded(5);
-  for (let i = 0; i < 9; i++) {
-    const a = (i / 9) * Math.PI * 2;
-    const rk = k.rock(new THREE.Vector3(Math.cos(a) * 1.0, 0.25, Math.sin(a) * 1.0).add(cairnPos), 0.5 + rr() * 0.2, { seed: 40 + i, flat: 0.8 });
-    rk.material = mat('wetrock');
+  const stoneGeos = [];
+  for (let c = 0; c < 3; c++) {
+    const n = 11 - c;
+    for (let i = 0; i < n; i++) {
+      const a = ((i + (c % 2) * 0.5) / n) * Math.PI * 2;
+      const w = (2 * Math.PI * (1.05 - c * 0.08)) / n - 0.04;
+      const g = new THREE.BoxGeometry(w, 0.32 + rr() * 0.06, 0.42, 3, 2, 2);
+      const gp = g.attributes.position;
+      for (let k2 = 0; k2 < gp.count; k2++) {
+        const x = gp.getX(k2), y = gp.getY(k2), z = gp.getZ(k2);
+        const d = 1 + fbm(x * 4 + i + c * 7, y * 4, z * 4, 2) * 0.25;
+        gp.setXYZ(k2, x * d, y * (0.9 + rr() * 0.05), z * d);
+      }
+      g.rotateY(-a + Math.PI / 2 + (rr() - 0.5) * 0.08);
+      g.translate(Math.cos(a) * (1.05 - c * 0.08), 0.17 + c * 0.33, Math.sin(a) * (1.05 - c * 0.08));
+      stoneGeos.push(g.toNonIndexed());
+    }
   }
-  for (let i = 0; i < 6; i++) {
-    const a = (i / 6) * Math.PI * 2 + 0.4;
-    k.rock(new THREE.Vector3(Math.cos(a) * 0.75, 0.75, Math.sin(a) * 0.75).add(cairnPos), 0.38, { seed: 60 + i, flat: 0.7 });
+  const drumGeo = mergeGeometries(stoneGeos);
+  boxUV(drumGeo, 0.8, cairnPos);
+  const drum = new THREE.Mesh(drumGeo, mat('rock'));
+  cairn.add(drum);
+  const cap = new THREE.Mesh(boxUV(new THREE.CylinderGeometry(0.95, 1.0, 0.12, 24, 1, false), 0.8), mat('wetrock'));
+  cap.position.y = 1.0;
+  cairn.add(cap);
+  // lichen-dark boulders at the base
+  for (let i = 0; i < 5; i++) {
+    const a = rr() * Math.PI * 2;
+    k.rock(new THREE.Vector3(Math.cos(a) * 1.35, 0.1, Math.sin(a) * 1.35).add(cairnPos), 0.25 + rr() * 0.2, { seed: 70 + i, flat: 0.6, matName: 'wetrock' });
   }
   const rim = new THREE.Mesh(new THREE.TorusGeometry(0.55, 0.09, 8, 24), mat('iron'));
   rim.rotation.x = Math.PI / 2;
-  rim.position.set(0, 1.02, 0);
+  rim.position.set(0, 1.08, 0);
   cairn.add(rim);
   const hole = new THREE.Mesh(new THREE.CircleGeometry(0.55, 24), new THREE.MeshBasicMaterial({ color: 0x000000 }));
   hole.rotation.x = -Math.PI / 2;
-  hole.position.y = 1.0;
+  hole.position.y = 1.07;
   cairn.add(hole);
   const hinge = new THREE.Group();
-  hinge.position.set(0, 1.06, -0.55); // hinged on the north side
+  hinge.position.set(0, 1.12, -0.55); // hinged on the north side
   cairn.add(hinge);
   const lid = new THREE.Mesh(new THREE.CylinderGeometry(0.56, 0.56, 0.07, 28), mat('iron'));
   lid.position.set(0, 0, 0.55);
@@ -646,8 +668,8 @@ export function mothModel() {
   body.rotation.x = Math.PI / 2;
   g.add(l, r, body);
   g.scale.setScalar(1.4);
-  const glow = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTexture('rgba(220,235,255,1)'), blending: THREE.AdditiveBlending, transparent: true, depthWrite: false, opacity: 0.35 }));
-  glow.scale.setScalar(0.4);
+  const glow = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTexture('rgba(220,235,255,1)'), blending: THREE.AdditiveBlending, transparent: true, depthWrite: false, opacity: 0.18 }));
+  glow.scale.setScalar(0.22);
   glow.raycast = () => {};
   g.add(glow);
   return g;
