@@ -317,12 +317,12 @@ export function grotto(k, s) {
   k.ground(50, { bump: 0.25, matName: 'ground' });
   k.stalactites([40, 70, 110][k.quality], 9, (x, z) => 8 * Math.sqrt(Math.max(0.05, 1 - (x * x + z * z) / 140)) + 0.5, { seed: 3, len: [0.4, 2.5] });
   const group = new THREE.Group();
-  const spots = [[20, 6, 6.5, 2.6], [60, 7.5, 4.5, 2], [130, 6, 7, 3], [230, 7, 5.5, 2.3], [238, 6.2, 3, 1.3], [330, 6.5, 5.8, 2.6], [10, 3.5, 2.2, 0.9], [150, 4, 2.5, 1.1], [205, 4.5, 3.2, 1.2]];
+  const spots = [[20, 6, 6.5, 2.6], [60, 7.5, 4.5, 2], [130, 6, 7, 3], [222, 6.5, 5.5, 2.3], [292, 8.2, 7.5, 3.2], [335, 6.5, 5.8, 2.6], [10, 3.5, 2.2, 0.9], [150, 4, 2.5, 1.1], [250, 7.2, 3.2, 1.2], [318, 4.6, 2.4, 0.9]];
   spots.forEach(([b, d, h, r], i) => group.add(giantMushroom(k, at(b, d), h, r, i + 2)));
   k.add(group);
   k.prop('mushrooms', group);
   // ring of small mushrooms around a pool
-  const poolC = at(300, 3.6);
+  const poolC = at(272, 4.2);
   const pool = new THREE.Mesh(new THREE.CircleGeometry(1.1, 32), mat('water'));
   pool.rotation.x = -Math.PI / 2;
   pool.position.copy(poolC).setY(0.06);
@@ -362,7 +362,7 @@ export function grotto(k, s) {
   k.add(new THREE.HemisphereLight(0x2a6a58, 0x0a1410, 0.8));
   k.light(0x60ffc0, 10, new THREE.Vector3(-5, 5, -5), 18, { decay: 1.3 });
   k.motes(260, new THREE.Vector3(0, 0, 0), new THREE.Vector3(18, 7, 18), { color: 0x9affd0, px: 2.2, speed: 0.08, opacity: 0.8 });
-  k.scatterRocks(18, 4, 9, { seed: 21, avoid: [90, 180, 300], matName: 'wetrock' });
+  k.scatterRocks(18, 4, 9, { seed: 21, avoid: [90, 180, 272], matName: 'wetrock' });
   return {
     camera: new THREE.Vector3(1, 1.65, 0.6),
     yaw: 270,

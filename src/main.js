@@ -4,6 +4,7 @@ import '@fontsource/cormorant-garamond/600.css';
 import '@fontsource/cormorant-garamond/700.css';
 import './style.css';
 import { World3D } from './engine/world3d.js';
+import { preloadTextures } from './engine/textures.js';
 import { Audio } from './audio.js';
 import * as G from './game/game.js';
 import { ROOMS, OBJECTS, DIRS, MAX_SCORE } from './game/world.js';
@@ -41,7 +42,11 @@ function save() {
 const world = new World3D($('c'), { onTap: (id, x, y) => onWorldTap(id, x, y) });
 
 // Title backdrop: the shore at dusk, slowly turning.
-requestAnimationFrame(() => {
+const bar = document.querySelector('#loading .bar i');
+preloadTextures((p) => {
+  bar.style.animation = 'none';
+  bar.style.width = `${Math.round(p * 100)}%`;
+}).then(() => {
   world.enter('shore', state, { yaw: 200, pitch: 4 });
   world.start(onFrame);
   $('loading').classList.add('done');
