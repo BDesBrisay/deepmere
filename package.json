@@ -1,0 +1,20 @@
+{
+  "name": "deepmere",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Deepmere: a 3D underground adventure you play by looking around and choosing from a relative compass dial.",
+  "type": "module",
+  "scripts": {
+    "dev": "vite --host",
+    "build": "vite build",
+    "preview": "vite preview --host"
+  },
+  "dependencies": {
+    "@fontsource/cormorant-garamond": "^5.3.1",
+    "three": "^0.187.0"
+  },
+  "devDependencies": {
+    "vite": "^8.4.2"
+  },
+  "license": "MIT"
+}

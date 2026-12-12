@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no" />
+    <meta name="theme-color" content="#05060a" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="description" content="Deepmere: descend beneath a mountain lake into the lost city of the Lanternwrights. A 3D adventure you play by looking around and choosing from a compass dial." />
+    <meta property="og:title" content="Deepmere" />
+    <meta property="og:description" content="Descend beneath the mountain lake. Relight the Great Lamp." />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='30' fill='%2305060a'/%3E%3Cpath d='M32 12c6 10 10 15 10 22a10 10 0 0 1-20 0c0-7 4-12 10-22z' fill='%23ffb860'/%3E%3C/svg%3E" />
+    <title>Deepmere</title>
+  </head>
+  <body>
+    <canvas id="c" aria-label="Game view. Drag to look around."></canvas>
+
+    <div id="hud" class="hidden">
+      <header id="top">
+        <button id="menuBtn" class="icon-btn" aria-label="Menu">
+          <svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16" /></svg>
+        </button>
+        <div id="roomTitle"></div>
+        <div id="stats"><span id="score">0</span><small>/100</small> · <span id="moves">0</span><small> moves</small></div>
+      </header>
+
+      <div id="narrative" role="log" aria-live="polite">
+        <div id="narrText"></div>
+        <button id="logBtn" class="tiny" aria-label="Open journal">Journal</button>
+      </div>
+
+      <div id="tapLabel" class="hidden"></div>
+      <div id="toasts"></div>
+
+      <div id="deck">
+        <div class="side left">
+          <button id="bagBtn" class="round-btn" aria-label="Bag">
+            <svg viewBox="0 0 24 24"><path d="M6 8h12l-1 12H7L6 8z" /><path d="M9 8V6a3 3 0 0 1 6 0v2" /></svg>
+            <span class="badge" id="bagCount">0</span>
+          </button>
+          <button id="hintBtn" class="round-btn small" aria-label="Hint">?</button>
+        </div>
+
+        <div id="dial" aria-label="Movement dial. Directions are relative to where you are facing.">
+          <div id="ring"></div>
+          <div id="slots"></div>
+          <button id="actBtn" aria-label="Interact">
+            <svg viewBox="0 0 24 24"><path d="M8 13V5.5a1.5 1.5 0 0 1 3 0V12" /><path d="M11 11V4.5a1.5 1.5 0 0 1 3 0V11" /><path d="M14 11V5.5a1.5 1.5 0 0 1 3 0V13" /><path d="M17 9.5a1.5 1.5 0 0 1 3 0V15a7 7 0 0 1-7 7h-1a7 7 0 0 1-5.6-2.8L3.6 15.5a1.6 1.6 0 0 1 2.4-2l2 2" /></svg>
+          </button>
+        </div>
+
+        <div class="side right">
+          <button id="upBtn" class="round-btn vert" aria-label="Go up"><span>▲</span><small>Up</small></button>
+          <button id="downBtn" class="round-btn vert" aria-label="Go down"><span>▼</span><small>Down</small></button>
+        </div>
+      </div>
+    </div>
+
+    <div id="wheel" class="hidden" aria-modal="true">
+      <div id="wheelInner">
+        <div id="wheelItems"></div>
+        <button id="wheelCenter"><span id="wheelTitle"></span><small id="wheelSub">close</small></button>
+      </div>
+    </div>
+
+    <div id="journal" class="sheet hidden">
+      <div class="sheet-head"><h2>Journal</h2><button class="close" data-close>✕</button></div>
+      <div id="journalText"></div>
+    </div>
+
+    <div id="menu" class="sheet hidden">
+      <div class="sheet-head"><h2>Deepmere</h2><button class="close" data-close>✕</button></div>
+      <div class="menu-body">
+        <div id="rankLine"></div>
+        <button class="menu-item" id="shareBtn">Share your journey</button>
+        <label class="menu-item toggle"><span>Look with device motion</span><input type="checkbox" id="gyroToggle" /></label>
+        <label class="menu-item toggle"><span>Sound</span><input type="checkbox" id="soundToggle" /></label>
+        <div class="menu-item seg"><span>Graphics</span>
+          <div class="seg-btns" id="qualitySeg"><button data-q="0">Fast</button><button data-q="1">Balanced</button><button data-q="2">Beautiful</button></div>
+        </div>
+        <button class="menu-item" id="helpBtn">How to play</button>
+        <button class="menu-item danger" id="restartBtn">Start over</button>
+        <p class="fine" id="bestLine"></p>
+        <p class="fine">An original adventure. Made with Three.js. Runs entirely in your browser.</p>
+      </div>
+    </div>
+
+    <div id="help" class="sheet hidden">
+      <div class="sheet-head"><h2>How to play</h2><button class="close" data-close>✕</button></div>
+      <div class="help-body">
+        <p><b>Look around</b> by dragging, or by moving your phone if device motion is on. You can not walk freely: you stand in one spot at each place.</p>
+        <p><b>The dial turns with you.</b> Exits appear where they really are, relative to where you face. If the boathouse is east and you face south, it appears on the <i>left</i>. Turn to face it and it moves to the top.</p>
+        <p><b>Interact</b> with the hand in the middle of the dial, or tap anything in the world. Use items from your bag on things around you.</p>
+        <p><b>Your goal:</b> find the five treasures of the Lanternwrights, set them in the basin, and kindle the Great Lamp.</p>
+        <p class="keys"><b>Keyboard:</b> W/A/S/D or arrows move · Q/E turn · R/F up and down · Space interact · B bag · H hint</p>
+      </div>
+    </div>
+
+    <div id="title">
+      <div class="title-inner">
+        <div class="kicker">An adventure beneath the mountain lake</div>
+        <h1>Deepmere</h1>
+        <p class="lede">A hundred years ago the Great Lamp went dark, and the city under the Mere fell silent. Tonight, you go down.</p>
+        <div class="title-btns">
+          <button id="beginBtn" class="primary">Begin</button>
+          <button id="continueBtn" class="secondary hidden">Continue</button>
+        </div>
+        <p class="title-note" id="titleNote">Best with sound. Drag to look around.</p>
+      </div>
+      <div id="loading"><div class="bar"><i></i></div><span>Kindling…</span></div>
+    </div>
+
+    <div id="coach" class="hidden">
+      <div class="coach-card">
+        <p>Drag to look around.<br />The dial turns with you, so exits sit where they really are.</p>
+        <button id="coachOk" class="primary">Got it</button>
+      </div>
+    </div>
+
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>
